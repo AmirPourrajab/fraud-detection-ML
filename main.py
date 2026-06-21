@@ -1,3 +1,9 @@
+import os
+import joblib
+
+os.makedirs("models",exist_ok=True)
+os.makedirs("outputs",exist_ok=True)
+
 data = {
     "transaction_amount": [20, 35, 50, 500, 700, 15, 40, 900, 1200, 25, 60, 800, 1000, 30, 45, 650, 1100, 55, 75, 950],
     "account_age_days": [400, 350, 500, 20, 15, 600, 450, 10, 5, 700, 300, 25, 8, 800, 550, 18, 6, 420, 390, 12],
@@ -68,6 +74,7 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import classification_report
+from sklearn.metrics import ConfusionMatrixDisplay
 
 
 for model_name , model in models.items():
@@ -87,6 +94,16 @@ for model_name , model in models.items():
     print(f"\nconfusconfusion_matrix : \n{confusion_matrix(y_test,y_pred)}")
 
     print(f"\nclassification report : {classification_report(y_test,y_pred)}")
+
+    ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        y_pred
+    )
+
+    plt.title(f"{model_name} Confustion Matrix")
+    plt.savefig(f"outputs/{model_name.replace(' ','_').lower()}_Confusion_Matrix.png")
+    plt.close()
+
 
     svm_pipeline = Pipeline([
     ("scaler",StandardScaler()),
@@ -114,6 +131,12 @@ print("="*50)
 
 print(f"best parameters: {grid.best_params_}")
 print(f"best score: {grid.best_score_}")
+
+
+joblib.dump(best_model,"models/best_svm_model.pk1")
+print("Best model saved to models/best_svm_model.pk1")
+
+
 
 new_transaction = pd.DataFrame({
     "transaction_amount": [850],
@@ -143,3 +166,4 @@ if prediction[0] == 1:
     print("\nResult: Fraud transaction")
 else:
     print("\nResult: Normal transaction")
+
